@@ -22,3 +22,6 @@ erl_crash.dump
 # Ignore package tarball (built via "mix hex.build").
 pdf_tools-*.tar
 
+# These are generated from .yrl and .xrl files
+src/fdf_lexer.erl
+src/fdf_parser.erl

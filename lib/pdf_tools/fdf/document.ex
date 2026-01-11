@@ -114,4 +114,42 @@ defmodule FDF.Document do
       "/T (#{k})\n" <>
       @field_end
   end
+
+  defp strip_comment_line("%" <> data) do
+    strip_rest_of_comment_line(data)
+  end
+
+  defp strip_rest_of_comment_line("\n" <> data), do: data
+  defp strip_rest_of_comment_line(<<_>> <> data), do: strip_rest_of_comment_line(data)
+
+  defp strip_header(data) do
+    # "<<\n" <>
+    # "/FDF \n" <>
+    # "<<\n" <>
+    # "/Fields [\n" <>
+    @header <> rest = data
+    rest = strip_comment_line(rest)
+    "1 0 obj \n" <> rest = rest
+    IO.inspect(rest)
+  end
+
+
+  def parse(binary) do
+    data =
+      binary
+      |> strip_header()
+      |> to_charlist()
+
+    case data |> :fdf_lexer.string() do
+      {:error, error_info, line_number} ->
+        # TODO: add correction for line number
+        {:error, error_info, line_number + 3}
+
+      {:ok, tokens, _} ->
+        IO.inspect(tokens)
+        {:ok, list} = :fdf_parser.parse(tokens)
+        IO.inspect(list)
+        list
+    end
+  end
 end
